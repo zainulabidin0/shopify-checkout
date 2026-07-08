@@ -1,0 +1,226 @@
+// Prisma schema for the Custom Checkout Form & Inventory Analytics app.
+// Data model is a 1:1 implementation of 03-data-model.md.
+// Database: PostgreSQL (managed provider via DATABASE_URL).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Shopify auth session storage (required by @shopify/shopify-app-session-storage-prisma).
+// This is app-framework infrastructure, not part of 03-data-model.md.
+// OAuth access tokens for API calls are managed here by the Shopify library.
+// ---------------------------------------------------------------------------
+model Session {
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+// ---------------------------------------------------------------------------
+// 2.1 shops — root tenant table. One row per installed store.
+// ---------------------------------------------------------------------------
+model Shop {
+  id             String    @id @default(uuid()) @db.Uuid
+  shopifyDomain  String    @unique @map("shopify_domain") @db.Text
+  accessToken    String?   @map("access_token") @db.Text // encrypted at rest
+  scope          String?   @db.Text
+  plan           String?   @db.Text
+  installedAt    DateTime  @default(now()) @map("installed_at") @db.Timestamptz(6)
+  uninstalledAt  DateTime? @map("uninstalled_at") @db.Timestamptz(6)
+
+  formConfigs         FormConfig[]
+  customOrders        CustomOrder[]
+  inventorySnapshots  InventorySnapshot[]
+  salesRecords        SalesRecord[]
+  syncLogs            SyncLog[]
+  formAnalyticsEvents FormAnalyticsEvent[]
+
+  @@map("shops")
+}
+
+// ---------------------------------------------------------------------------
+// 2.2 form_configs — a configurable form definition.
+// ---------------------------------------------------------------------------
+model FormConfig {
+  id        String   @id @default(uuid()) @db.Uuid
+  shopId    String   @map("shop_id") @db.Uuid
+  name      String   @db.Text
+  scope     Json     @db.JsonB
+  themeJson Json     @map("theme_json") @db.JsonB
+  isActive  Boolean  @default(false) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  shop                Shop                 @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  fields              FormField[]
+  customOrders        CustomOrder[]
+  formAnalyticsEvents FormAnalyticsEvent[]
+
+  @@index([shopId])
+  @@map("form_configs")
+}
+
+// ---------------------------------------------------------------------------
+// 2.3 form_fields — individual fields belonging to a form config.
+// ---------------------------------------------------------------------------
+model FormField {
+  id               String  @id @default(uuid()) @db.Uuid
+  formConfigId     String  @map("form_config_id") @db.Uuid
+  fieldType        String  @map("field_type") @db.Text // enum: short_text, long_text, dropdown, radio, checkbox, file_upload, date, quantity, conditional
+  label            String  @db.Text
+  optionsJson      Json?   @map("options_json") @db.JsonB
+  validationRules  Json    @map("validation_rules") @db.JsonB
+  conditionalLogic Json?   @map("conditional_logic") @db.JsonB
+  stepNumber       Int     @map("step_number")
+  sortOrder        Int     @map("sort_order")
+
+  formConfig FormConfig     @relation(fields: [formConfigId], references: [id], onDelete: Cascade)
+  responses  FormResponse[]
+
+  @@index([formConfigId])
+  @@map("form_fields")
+}
+
+// ---------------------------------------------------------------------------
+// 2.4 custom_orders — bridges a form submission to the eventual Shopify order.
+// ---------------------------------------------------------------------------
+model CustomOrder {
+  id                  String   @id @default(uuid()) @db.Uuid
+  shopId              String   @map("shop_id") @db.Uuid
+  formConfigId        String   @map("form_config_id") @db.Uuid
+  shopifyDraftOrderId String   @map("shopify_draft_order_id") @db.Text
+  shopifyOrderId      String?  @map("shopify_order_id") @db.Text
+  status              String   @db.Text // enum: draft_created, checkout_started, paid, cancelled, abandoned
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  shop       Shop           @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  formConfig FormConfig     @relation(fields: [formConfigId], references: [id], onDelete: Cascade)
+  responses  FormResponse[]
+
+  @@index([shopId])
+  @@index([formConfigId])
+  @@index([shopId, shopifyDraftOrderId])
+  @@index([shopId, shopifyOrderId])
+  @@map("custom_orders")
+}
+
+// ---------------------------------------------------------------------------
+// 2.5 form_responses — individual field answers for a given custom order.
+// ---------------------------------------------------------------------------
+model FormResponse {
+  id            String @id @default(uuid()) @db.Uuid
+  customOrderId String @map("custom_order_id") @db.Uuid
+  formFieldId   String @map("form_field_id") @db.Uuid
+  value         String @db.Text // file uploads stored as URL/reference, never raw file
+
+  customOrder CustomOrder @relation(fields: [customOrderId], references: [id], onDelete: Cascade)
+  formField   FormField   @relation(fields: [formFieldId], references: [id], onDelete: Cascade)
+
+  @@index([customOrderId])
+  @@index([formFieldId])
+  @@map("form_responses")
+}
+
+// ---------------------------------------------------------------------------
+// 2.6 inventory_snapshots — time-series inventory rows.
+// ---------------------------------------------------------------------------
+model InventorySnapshot {
+  id         String   @id @default(uuid()) @db.Uuid
+  shopId     String   @map("shop_id") @db.Uuid
+  productId  String   @map("product_id") @db.Text
+  variantId  String   @map("variant_id") @db.Text
+  locationId String   @map("location_id") @db.Text
+  available  Int
+  onHand     Int      @map("on_hand")
+  committed  Int
+  incoming   Int
+  recordedAt DateTime @default(now()) @map("recorded_at") @db.Timestamptz(6)
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId])
+  @@index([recordedAt])
+  @@index([shopId, variantId, locationId, recordedAt])
+  @@map("inventory_snapshots")
+}
+
+// ---------------------------------------------------------------------------
+// 2.7 sales_records — one row per line item sold, denormalized for analytics.
+// ---------------------------------------------------------------------------
+model SalesRecord {
+  id         String   @id @default(uuid()) @db.Uuid
+  shopId     String   @map("shop_id") @db.Uuid
+  orderId    String   @map("order_id") @db.Text
+  productId  String   @map("product_id") @db.Text
+  variantId  String   @map("variant_id") @db.Text
+  quantity   Int
+  revenue    Decimal  @db.Decimal(12, 2)
+  locationId String?  @map("location_id") @db.Text
+  channel    String   @db.Text // e.g. custom_form, standard_checkout
+  recordedAt DateTime @default(now()) @map("recorded_at") @db.Timestamptz(6)
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId])
+  @@index([shopId, recordedAt])
+  @@index([shopId, productId, recordedAt])
+  @@map("sales_records")
+}
+
+// ---------------------------------------------------------------------------
+// 2.8 sync_logs — operational log for debugging sync/webhook issues.
+// ---------------------------------------------------------------------------
+model SyncLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  shopId       String   @map("shop_id") @db.Uuid
+  resourceType String   @map("resource_type") @db.Text // e.g. inventory, order, webhook:orders/paid
+  status       String   @db.Text // success / failed
+  errorMessage String?  @map("error_message") @db.Text
+  syncedAt     DateTime @default(now()) @map("synced_at") @db.Timestamptz(6)
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId])
+  @@map("sync_logs")
+}
+
+// ---------------------------------------------------------------------------
+// form_analytics_events — anonymous step views for completion / drop-off stats.
+// ---------------------------------------------------------------------------
+model FormAnalyticsEvent {
+  id           String   @id @default(uuid()) @db.Uuid
+  shopId       String   @map("shop_id") @db.Uuid
+  formConfigId String   @map("form_config_id") @db.Uuid
+  sessionId    String   @map("session_id") @db.Text
+  stepNumber   Int      @map("step_number")
+  eventType    String   @map("event_type") @db.Text // step_view | submit_start | submit_complete
+  recordedAt   DateTime @default(now()) @map("recorded_at") @db.Timestamptz(6)
+
+  shop       Shop       @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  formConfig FormConfig @relation(fields: [formConfigId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, formConfigId])
+  @@index([formConfigId, stepNumber])
+  @@map("form_analytics_events")
+}

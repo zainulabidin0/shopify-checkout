@@ -1,0 +1,7 @@
+api_version = "2025-10"
+
+[[extensions]]
+type = "theme"
+name = "custom-checkout-form"
+handle = "custom-checkout-form"
+uid = "4957a21c-9feb-a190-fe0f-b377c8ba4d9ffbf17378"

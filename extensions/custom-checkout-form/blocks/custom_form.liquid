@@ -1,0 +1,147 @@
+{% comment %}
+  Custom Checkout Form — Buy Now opens a modal form, then hands off to Shopify checkout.
+{% endcomment %}
+
+{% liquid
+  assign collection_id_list = ''
+  if product.collections.size > 0
+    for coll in product.collections
+      if collection_id_list != ''
+        assign collection_id_list = collection_id_list | append: ','
+      endif
+      assign collection_id_list = collection_id_list | append: coll.id
+    endfor
+  endif
+%}
+
+<div
+  id="custom-checkout-form"
+  class="ccf-mount"
+  role="region"
+  aria-label="Custom checkout form"
+  data-shop="{{ shop.permanent_domain }}"
+  data-product-id="{{ product.id }}"
+  data-variant-id="{{ product.selected_or_first_available_variant.id }}"
+  data-collection-ids="{{ collection_id_list }}"
+  data-form-config-id="{{ block.settings.form_config_id }}"
+  data-auto-resolve="{{ block.settings.auto_resolve }}"
+  data-api-base="{{ block.settings.api_base_url }}"
+  data-script-src="{{ 'custom-form.js' | asset_url }}"
+  data-buy-now-text="{{ block.settings.buy_now_text | escape }}"
+  data-button-size="{{ block.settings.button_size }}"
+  data-button-shape="{{ block.settings.button_shape }}"
+  data-button-custom-height="{{ block.settings.button_custom_height }}"
+  data-button-custom-font-size="{{ block.settings.button_custom_font_size }}"
+  data-button-custom-padding-x="{{ block.settings.button_custom_padding_x }}"
+  {% if block.settings.match_add_to_cart %}
+  data-match-add-to-cart="true"
+  {% else %}
+  data-match-add-to-cart="false"
+  {% endif %}
+  {{ block.shopify_attributes }}
+>
+  <p class="ccf-loading" aria-live="polite">Loading…</p>
+</div>
+
+{{ 'custom-form.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'custom-form-loader.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Custom Checkout Form",
+  "target": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "form_config_id",
+      "label": "Form config ID",
+      "info": "Copy from the app admin after publishing a form. Leave empty when using auto-resolve."
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_resolve",
+      "label": "Auto-resolve form by product/collection scope",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "api_base_url",
+      "label": "App API base URL",
+      "info": "Your app URL from shopify app dev (tunnel or ngrok URL)."
+    },
+    {
+      "type": "text",
+      "id": "buy_now_text",
+      "label": "Buy Now button text",
+      "default": "Buy Now"
+    },
+    {
+      "type": "header",
+      "content": "Button style"
+    },
+    {
+      "type": "checkbox",
+      "id": "match_add_to_cart",
+      "label": "Match Add to cart button style",
+      "default": true,
+      "info": "Copies width, shape, font, and colors from your theme Add to cart button."
+    },
+    {
+      "type": "select",
+      "id": "button_size",
+      "label": "Button size",
+      "default": "md",
+      "options": [
+        { "value": "sm", "label": "Small" },
+        { "value": "md", "label": "Medium" },
+        { "value": "lg", "label": "Large" },
+        { "value": "custom", "label": "Custom" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "button_custom_height",
+      "label": "Custom button height (px)",
+      "min": 36,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 50,
+      "info": "Used when Button size is Custom."
+    },
+    {
+      "type": "range",
+      "id": "button_custom_font_size",
+      "label": "Custom font size (px)",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16,
+      "info": "Used when Button size is Custom."
+    },
+    {
+      "type": "range",
+      "id": "button_custom_padding_x",
+      "label": "Custom horizontal padding (px)",
+      "min": 8,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 24,
+      "info": "Used when Button size is Custom."
+    },
+    {
+      "type": "select",
+      "id": "button_shape",
+      "label": "Button shape",
+      "default": "square",
+      "options": [
+        { "value": "pill", "label": "Pill (fully rounded)" },
+        { "value": "rounded", "label": "Rounded" },
+        { "value": "square", "label": "Square" }
+      ]
+    }
+  ]
+}
+{% endschema %}

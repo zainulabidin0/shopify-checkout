@@ -1,0 +1,143 @@
+.fb-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .fb-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fb-panel {
+  border: 1px solid #e1e3e5;
+  border-radius: 12px;
+  padding: 1rem;
+  background: #fff;
+}
+
+.fb-step-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.fb-step-tab {
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid #c9cccf;
+  background: #f6f6f7;
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.fb-step-tab.active {
+  background: #008060;
+  color: #fff;
+  border-color: #008060;
+}
+
+.fb-palette {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.fb-palette-btn {
+  text-align: left;
+  padding: 0.55rem 0.65rem;
+  border: 1px dashed #b5b5b5;
+  border-radius: 8px;
+  background: #fafbfb;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.fb-palette-btn:hover {
+  border-color: #008060;
+  background: #f1faf6;
+}
+
+.fb-field-card {
+  border: 1px solid #e1e3e5;
+  border-radius: 10px;
+  padding: 0.85rem;
+  margin-bottom: 0.75rem;
+  background: #fafbfb;
+}
+
+.fb-field-card.selected {
+  border-color: #008060;
+  box-shadow: 0 0 0 1px #008060;
+}
+
+.fb-field-actions {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.fb-input,
+.fb-select {
+  width: 100%;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid #c9cccf;
+  border-radius: 8px;
+  margin-top: 0.25rem;
+}
+
+.fb-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.fb-preview-sticky {
+  position: sticky;
+  top: 1rem;
+}
+
+.fb-preview-box {
+  border: 1px solid #e1e3e5;
+  border-radius: 12px;
+  padding: 1rem;
+  background: #fff;
+}
+
+.fb-preview-progress {
+  height: 6px;
+  background: #e3e3e3;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+
+.fb-preview-progress-bar {
+  height: 100%;
+  background: var(--preview-primary, #008060);
+  transition: width 0.25s ease;
+}
+
+.fb-status-badge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.fb-status-badge.published {
+  background: #e3f1df;
+  color: #108043;
+}
+
+.fb-status-badge.draft {
+  background: #ffea8a;
+  color: #5c4813;
+}

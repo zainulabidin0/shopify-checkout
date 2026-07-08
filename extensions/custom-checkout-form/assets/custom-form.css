@@ -1,0 +1,515 @@
+.ccf-mount {
+  display: block;
+  margin: 1rem 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+}
+
+.ccf-launcher {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 100%;
+  --ccf-button-radius: 0;
+  --ccf-button-padding-y: 0.85rem;
+  --ccf-button-padding-x: 1.25rem;
+  --ccf-button-font-size: 1rem;
+  --ccf-button-min-height: auto;
+  --ccf-secondary-button-min-height: auto;
+}
+
+.ccf-launcher.ccf-match-cart {
+  max-width: 100%;
+  gap: 0.75rem;
+}
+
+.ccf-launcher.ccf-match-cart .ccf-buy-now,
+.ccf-launcher.ccf-match-cart .ccf-whatsapp-launcher {
+  width: 100%;
+  max-width: 100%;
+  box-shadow: none;
+  transform: none;
+  letter-spacing: inherit;
+}
+
+.ccf-launcher.ccf-match-cart .ccf-buy-now:hover,
+.ccf-launcher.ccf-match-cart .ccf-whatsapp-launcher:hover {
+  transform: none;
+  filter: none;
+  opacity: 0.92;
+}
+
+.ccf-launcher[data-button-shape="rounded"],
+.ccf-modal[data-button-shape="rounded"] {
+  --ccf-button-radius: 6px;
+}
+
+.ccf-launcher[data-button-shape="pill"],
+.ccf-modal[data-button-shape="pill"] {
+  --ccf-button-radius: 999px;
+}
+
+.ccf-launcher[data-button-shape="square"],
+.ccf-modal[data-button-shape="square"] {
+  --ccf-button-radius: 0;
+}
+
+.ccf-launcher[data-button-size="sm"],
+.ccf-modal[data-button-size="sm"] {
+  --ccf-button-padding-y: 0.72rem;
+  --ccf-button-padding-x: 1rem;
+  --ccf-button-font-size: 0.92rem;
+  --ccf-button-min-height: 2.8rem;
+  --ccf-secondary-button-min-height: 2.7rem;
+}
+
+.ccf-launcher[data-button-size="lg"],
+.ccf-modal[data-button-size="lg"] {
+  --ccf-button-padding-y: 1.08rem;
+  --ccf-button-padding-x: 1.65rem;
+  --ccf-button-font-size: 1.06rem;
+  --ccf-button-min-height: 3.5rem;
+  --ccf-secondary-button-min-height: 3.3rem;
+}
+
+/* custom size uses inline CSS variables from theme editor / form settings */
+
+.ccf-buy-now {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: var(--ccf-button-min-height);
+  padding: var(--ccf-button-padding-y) var(--ccf-button-padding-x);
+  border: none;
+  border-radius: var(--ccf-button-radius);
+  background: var(--ccf-primary, #111);
+  color: #fff;
+  font-size: var(--ccf-button-font-size);
+  font-weight: 600;
+  letter-spacing: 0;
+  cursor: pointer;
+  box-shadow: none;
+  transition: opacity 0.15s ease;
+}
+
+.ccf-buy-now:hover {
+  opacity: 0.92;
+  transform: none;
+  filter: none;
+}
+
+.ccf-buy-now:active {
+  transform: translateY(0);
+}
+
+.ccf-whatsapp-launcher {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--ccf-button-min-height);
+  padding: var(--ccf-button-padding-y) var(--ccf-button-padding-x);
+  border-radius: var(--ccf-button-radius);
+  background: linear-gradient(135deg, #29df72, #1fa855);
+  color: #fff;
+  font-size: var(--ccf-button-font-size);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: none;
+  transition: opacity 0.15s ease;
+}
+
+.ccf-whatsapp-launcher:hover {
+  opacity: 0.92;
+  transform: none;
+  filter: none;
+}
+
+.ccf-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  animation: ccfFadeIn 0.2s ease;
+}
+
+@media (min-width: 640px) {
+  .ccf-overlay {
+    align-items: center;
+  }
+}
+
+.ccf-modal {
+  width: 100%;
+  max-width: 29rem;
+  max-height: min(92vh, 720px);
+  overflow: auto;
+  background:
+    radial-gradient(circle at top, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.98)),
+    #fff;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.24);
+  animation: ccfSlideUp 0.25s ease;
+}
+
+@keyframes ccfSlideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ccfFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ccf-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1.15rem 0.6rem;
+  position: sticky;
+  top: 0;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  z-index: 1;
+}
+
+.ccf-modal-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.ccf-close {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #111;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ccf-form {
+  padding: 0.6rem 1.15rem 1.3rem;
+  animation: ccfFadeIn 0.2s ease;
+}
+
+.ccf-progress {
+  height: 9px;
+  background: #edf2f7;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 0.9rem;
+}
+
+.ccf-progress-bar {
+  height: 100%;
+  background: var(--ccf-primary, #008060);
+  transition: width 0.3s ease;
+}
+
+.ccf-steps {
+  font-size: 0.82rem;
+  margin-bottom: 1.05rem;
+  font-weight: 700;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ccf-field {
+  margin-bottom: 1rem;
+}
+
+.ccf-field label,
+.ccf-legend {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.48rem;
+  color: #111827;
+  font-size: 0.98rem;
+}
+
+.ccf-field input,
+.ccf-field textarea,
+.ccf-field select {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: 1.5px solid #d8dee8;
+  border-radius: 16px;
+  font-size: 1rem;
+  background: rgba(255, 255, 255, 0.96);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.ccf-field input:focus,
+.ccf-field textarea:focus,
+.ccf-field select:focus {
+  border-color: var(--ccf-primary, #008060);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--ccf-primary, #008060) 16%, transparent),
+    0 10px 24px color-mix(in srgb, var(--ccf-primary, #008060) 12%, transparent);
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.ccf-fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ccf-choice-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ccf-choice {
+  appearance: none;
+  border: 1.5px solid #d8dee8;
+  background: #fff;
+  color: #111827;
+  border-radius: 999px;
+  padding: 0.62rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.ccf-choice.is-selected {
+  border-color: var(--ccf-primary, #008060);
+  background: color-mix(in srgb, var(--ccf-primary, #008060) 12%, white);
+  color: #064e3b;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ccf-primary, #008060) 18%, transparent);
+}
+
+.ccf-qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1.5px solid #d8dee8;
+  border-radius: 999px;
+  padding: 0.3rem;
+  background: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.ccf-qty button {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: none;
+  border-radius: 999px;
+  background: #f3f4f6;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ccf-qty input {
+  width: 3rem !important;
+  border: none !important;
+  text-align: center;
+  box-shadow: none !important;
+  padding: 0.4rem 0 !important;
+  font-weight: 700;
+}
+
+.ccf-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ccf-toggle input {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.ccf-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1.35rem;
+}
+
+.ccf-btn {
+  flex: 1;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ccf-primary, #008060) 92%, white),
+    var(--ccf-primary, #008060)
+  );
+  color: #fff;
+  border: none;
+  min-height: var(--ccf-button-min-height);
+  padding: var(--ccf-button-padding-y) var(--ccf-button-padding-x);
+  border-radius: var(--ccf-button-radius);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: var(--ccf-button-font-size);
+  box-shadow:
+    0 16px 30px color-mix(in srgb, var(--ccf-primary, #008060) 20%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.ccf-btn.ccf-secondary {
+  background: rgba(255, 255, 255, 0.96);
+  color: #111827;
+  border: 1.5px solid #d8dee8;
+  flex: 0 0 auto;
+  min-width: 5.5rem;
+  min-height: var(--ccf-secondary-button-min-height);
+  box-shadow: none;
+}
+
+.ccf-btn:hover,
+.ccf-btn.ccf-secondary:hover {
+  transform: translateY(-1px);
+}
+
+.ccf-btn.ccf-secondary:hover {
+  border-color: #c3cedb;
+}
+
+.ccf-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ccf-error {
+  color: #b00020;
+  font-size: 0.875rem;
+  margin-top: 0.35rem;
+}
+
+.ccf-loading {
+  font-size: 0.875rem;
+  color: #555;
+}
+
+.ccf-uploading,
+.ccf-file-name {
+  font-size: 0.8rem;
+  margin-top: 0.35rem;
+  opacity: 0.85;
+}
+
+.ccf-honeypot {
+  position: absolute;
+  left: -9999px;
+  opacity: 0;
+  height: 0;
+  width: 0;
+}
+
+body.ccf-modal-open {
+  overflow: hidden;
+}
+
+.ccf-success {
+  text-align: center;
+  padding-top: 1.1rem;
+  padding-bottom: 1.6rem;
+}
+
+.ccf-success-icon {
+  width: 3.4rem;
+  height: 3.4rem;
+  margin: 0 auto 1rem;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--ccf-primary, #008060) 14%, white);
+  color: var(--ccf-primary, #008060);
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.ccf-success-note {
+  color: #4b5563;
+  font-size: 0.95rem;
+}
+
+.ccf-success .ccf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  margin-top: 0.75rem;
+}
+
+.ccf-success .ccf-whatsapp-btn {
+  background: linear-gradient(135deg, #29df72, #1fa855);
+}
+
+.ccf-field input:focus-visible,
+.ccf-field textarea:focus-visible,
+.ccf-field select:focus-visible,
+.ccf-btn:focus-visible,
+.ccf-buy-now:focus-visible,
+.ccf-whatsapp-launcher:focus-visible,
+.ccf-choice:focus-visible,
+.ccf-close:focus-visible {
+  outline: 2px solid var(--ccf-primary, #008060);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .ccf-overlay {
+    padding: 0.6rem;
+    align-items: flex-end;
+  }
+
+  .ccf-modal {
+    max-width: 100%;
+    max-height: 94vh;
+    border-radius: 22px 22px 18px 18px;
+  }
+
+  .ccf-modal-header {
+    padding: 1rem 1rem 0.55rem;
+  }
+
+  .ccf-form {
+    padding: 0.55rem 1rem 1rem;
+  }
+
+  .ccf-field input,
+  .ccf-field textarea,
+  .ccf-field select {
+    padding: 0.82rem 0.92rem;
+    font-size: 0.98rem;
+  }
+
+  .ccf-actions {
+    flex-direction: column;
+  }
+
+  .ccf-btn,
+  .ccf-btn.ccf-secondary,
+  .ccf-success .ccf-btn {
+    width: 100%;
+  }
+
+  .ccf-btn.ccf-secondary {
+    min-width: 0;
+  }
+}
